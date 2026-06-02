@@ -1,0 +1,820 @@
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✧ Krissy's Card Builder ✧</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a227;
+    --gold-light: #f0d060;
+    --bg-deep: #0d0a1a;
+    --bg-mid: #1a0d2e;
+    --bg-panel: rgba(45,27,78,0.7);
+    --text: #e8d5b0;
+    --text-muted: #a08060;
+    --border: #3a2a5a;
+    --border-gold: #c9a227;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d0a1a 0%, #1a0d2e 50%, #0a1628 100%);
+    font-family: 'Crimson Text', Georgia, serif;
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  /* Starfield bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,200,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 15%, rgba(255,255,200,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 60%, rgba(255,255,200,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 75%, rgba(255,255,200,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,200,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 45%, rgba(255,255,200,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(180deg, #2d1b4e 0%, #1a0d2e 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 28px 32px;
+    text-align: center;
+  }
+
+  header .stars { font-size: 13px; letter-spacing: 8px; color: var(--gold); margin-bottom: 10px; }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 5vw, 44px);
+    font-weight: 700;
+    background: linear-gradient(135deg, #f0d060, #c9a227, #f0d060);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-family: 'Cinzel', serif;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+  }
+
+  .panel-muted {
+    background: rgba(45,27,78,0.4);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    backdrop-filter: blur(10px);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-gold);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: rgba(201,162,39,0.15);
+    color: var(--gold);
+  }
+
+  .search-box {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+  }
+
+  .search-box input::placeholder { color: var(--text-muted); }
+  .search-box input:focus { outline: none; border-color: var(--gold); }
+
+  .card-list {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 8px;
+    scrollbar-width: thin;
+[6/2/2026 8:34 AM] Shawns ai repo: scrollbar-color: var(--gold) transparent;
+  }
+
+  .card-item {
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    font-size: 14px;
+  }
+
+  .card-item:hover { background: rgba(201,162,39,0.1); }
+  .card-item.selected {
+    background: rgba(201,162,39,0.2);
+    border-color: rgba(201,162,39,0.4);
+  }
+
+  .card-num {
+    color: var(--gold);
+    font-size: 11px;
+    margin-right: 8px;
+    font-family: 'Cinzel', serif;
+  }
+
+  /* Right panel sections */
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+  .selected-card-panel { padding: 20px; }
+
+  .card-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .card-mini {
+    width: 54px;
+    height: 78px;
+    background: linear-gradient(135deg, #2d1b4e, #1a0d2e);
+    border: 2px solid var(--gold);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--gold);
+    text-align: center;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+
+  .card-mini .mini-icon { font-size: 16px; margin-bottom: 4px; }
+  .card-mini .mini-name { font-size: 7px; line-height: 1.2; }
+
+  .card-info-num {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .card-info-name {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .card-info-theme {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  label.field-label {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .field { margin-bottom: 16px; }
+
+  input[type="text"], select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid #5a4a2a;
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Crimson Text', serif;
+    font-size: 15px;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  input[type="text"]::placeholder { color: var(--text-muted); font-style: italic; }
+
+  select option { background: #1a0d2e; }
+
+  /* Photo ref toggle */
+  .ref-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+  }
+
+  .ref-toggle-info .ref-title { font-size: 14px; font-weight: 600; }
+  .ref-toggle-info .ref-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .toggle-btn {
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1px solid #5a4a2a;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.on {
+    background: rgba(201,162,39,0.25);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .ref-notice {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: rgba(201,162,39,0.1);
+    border: 1px solid rgba(201,162,39,0.3);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--gold);
+    display: none;
+  }
+
+  .ref-notice.visible { display: block; }
+
+  /* Platform tabs */
+  .platform-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+
+  .platform-tabs::-webkit-scrollbar { display: none; }
+
+  .platform-tab {
+    padding: 12px 14px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #7a6a5a;
+    cursor: pointer;
+    font-family: 'Crimson Text', serif;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .platform-tab.active {
+    color: var(--text);
+    background: rgba(255,255,255,0.06);
+  }
+
+  .platform-icon { margin-right: 5px; }
+
+  .
+[6/2/2026 8:34 AM] Shawns ai repo: prompt-area { padding: 20px; }
+
+  .prompt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .copy-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid #5a4a2a;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .copy-btn.copied {
+    background: rgba(201,162,39,0.25);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  textarea#promptOutput {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #d0b88a;
+    resize: vertical;
+    min-height: 180px;
+  }
+
+  /* Ref instructions accordion */
+  .ref-instructions {
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .ref-instructions.visible { display: block; }
+
+  .ref-inst-header {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.3);
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    font-family: 'Crimson Text', serif;
+    font-size: 14px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ref-inst-body {
+    background: rgba(0,0,0,0.2);
+    padding: 0 16px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+
+  .ref-inst-body.open {
+    max-height: 300px;
+    padding: 8px 16px 16px;
+  }
+
+  .ref-step {
+    padding: 8px 0;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    font-size: 13px;
+    color: #c0a880;
+    line-height: 1.5;
+  }
+
+  .ref-step:first-child { border-top: none; }
+
+  /* Deck footer */
+  .deck-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .deck-icon { font-size: 28px; }
+  .deck-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .deck-sub { font-size: 13px; color: var(--text-muted); }
+  .deck-count { text-align: right; margin-left: auto; }
+  .deck-count .num { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold); font-weight: 700; }
+  .deck-count .lbl { font-size: 11px; color: #7a6a5a; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stars">✦ ✦ ✦</div>
+  <h1>✧ Krissy's Card Builder ✧</h1>
+  <p>The Full 78-Card Spoof Tarot Deck Creator</p>
+</header>
+
+<div class="layout">
+  <!-- LEFT: Card Selector -->
+  <div>
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchArcana('major', this)">Major Arcana (22)</button>
+        <button class="tab-btn" onclick="switchArcana('minor', this)">Minor Arcana (56)</button>
+      </div>
+      <div class="search-box hidden" id="searchBox">
+        <input type="text" id="cardSearch" placeholder="Search cards..." oninput="filterCards()">
+      </div>
+      <div class="card-list" id="cardList"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+
+    <!-- Selected Card + Controls -->
+    <div class="panel">
+      <div class="selected-card-panel">
+        <div class="card-preview-row">
+          <div class="card-mini">
+            <div class="mini-icon" id="miniIcon">🌙</div>
+            <div class="mini-name" id="miniName">The Fool</div>
+          </div>
+          <div>
+            <div class="card-info-num" id="cardNum">0</div>
+            <div class="card-info-name" id="cardName">The Fool</div>
+            <div class="card-info-theme" id="cardTheme">New beginnings, spontaneity, free spirit</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label">✦ Spoof / Inside Joke Twist</label>
+          <input type="text" id="spoofInput" placeholder="e.g.
+[6/2/2026 8:34 AM] Shawns ai repo: 'Krissy refusing to leave the couch' or 'Dave as a chaos goblin king'" oninput="updatePrompt()">
+        </div>
+
+        <div class="field">
+          <label class="field-label">✦ Art Style</label>
+          <select id="styleSelect" onchange="updatePrompt()">
+            <option>Classic Rider-Waite Tarot</option>
+            <option>Art Nouveau (Mucha-style)</option>
+            <option>Dark Gothic / Medieval</option>
+            <option>Psychedelic 70s</option>
+            <option>Studio Ghibli / Anime</option>
+            <option>Cyberpunk Neon</option>
+            <option>Watercolor Dreamy</option>
+            <option>Woodcut / Linocut</option>
+            <option>Maximalist Baroque</option>
+            <option>Minimalist Line Art</option>
+            <option>Cottagecore / Botanical</option>
+            <option>Retro Pop Art</option>
+          </select>
+        </div>
+
+        <div class="field" style="background:rgba(0,0,0,0.3);border:1px solid #5a4a2a;border-radius:8px;padding:14px;margin-bottom:0">
+          <div class="ref-toggle-row">
+            <div class="ref-toggle-info">
+              <div class="ref-title">📸 Based on a real person?</div>
+              <div class="ref-sub">Enable photo reference instructions</div>
+            </div>
+            <button class="toggle-btn" id="refToggle" onclick="toggleRef()">Off</button>
+          </div>
+          <div class="ref-notice" id="refNotice">
+            ✦ Prompts will include photo reference markers. Expand the instructions panel below each platform tab.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform Tabs + Prompt -->
+    <div class="panel">
+      <div class="platform-tabs" id="platformTabs"></div>
+      <div class="prompt-area">
+        <div class="prompt-header">
+          <label class="field-label" style="margin:0">Generated Prompt</label>
+          <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">Copy Prompt</button>
+        </div>
+        <textarea id="promptOutput" readonly></textarea>
+        <div class="ref-instructions" id="refInstructions">
+          <button class="ref-inst-header" id="refInstHeader" onclick="toggleInstructions()">
+            <span id="refInstTitle">📸 How to import your photo in Midjourney</span>
+            <span id="refInstArrow">▼</span>
+          </button>
+          <div class="ref-inst-body" id="refInstBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deck Footer -->
+    <div class="panel-muted deck-footer">
+      <div class="deck-icon">🎴</div>
+      <div>
+        <div class="deck-label">Full Deck</div>
+        <div class="deck-sub">78 cards · 22 Major · 56 Minor (14 per suit × 4 suits)</div>
+      </div>
+      <div class="deck-count">
+        <div class="num">78</div>
+        <div class="lbl">cards total</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const MAJOR_ARCANA = [
+  {num:"0",name:"The Fool",theme:"New beginnings, spontaneity, free spirit",icon:"🌟"},
+  {num:"I",name:"The Magician",theme:"Skill, willpower, manifestation",icon:"🪄"},
+  {num:"II",name:"The High Priestess",theme:"Intuition, mystery, inner knowledge",icon:"🌙"},
+  {num:"III",name:"The Empress",theme:"Fertility, abundance, nurturing",icon:"🌸"},
+  {num:"IV",name:"The Emperor",theme:"Authority, structure, father figure",icon:"👑"},
+  {num:"V",name:"The Hierophant",theme:"Tradition, institutions, guidance",icon:"⛪"},
+  {num:"VI",name:"The Lovers",theme:"Love, union, choices",icon:"💫"},
+  {num:"VII",name:"The Chariot",theme:"Control, willpower, victory",icon:"⚡"},
+  {num:"VIII",name:"Strength",theme:"Courage, patience, inner strength",icon:"🦁"},
+  {num:"IX",name:"The Hermit",theme:"Introspection, solitude, guidance",icon:"🕯️"},
+  {num:"X",name:"Wheel of Fortune",theme:"Cycles, fate, turning points",icon:"☯️"},
+  {num:"XI",name:"Justice",theme:"Truth, fairness, law",icon:"⚖️"},
+  {num:"XII",name:"The Hanged Man",theme:"Pause, surrender, new perspective",icon:"🙃"},
+  {num:"XIII",name:"Death",theme:"Endings, transformation, transition",icon:"🥀"},
+[6/2/2026 8:34 AM] Shawns ai repo: {num:"XIV",name:"Temperance",theme:"Balance, moderation, patience",icon:"⚗️"},
+  {num:"XV",name:"The Devil",theme:"Bondage, materialism, shadow self",icon:"🔥"},
+  {num:"XVI",name:"The Tower",theme:"Chaos, revelation, upheaval",icon:"🗼"},
+  {num:"XVII",name:"The Star",theme:"Hope, inspiration, serenity",icon:"⭐"},
+  {num:"XVIII",name:"The Moon",theme:"Illusion, fear, the unconscious",icon:"🌕"},
+  {num:"XIX",name:"The Sun",theme:"Joy, success, vitality",icon:"☀️"},
+  {num:"XX",name:"Judgement",theme:"Reflection, reckoning, awakening",icon:"🎺"},
+  {num:"XXI",name:"The World",theme:"Completion, integration, travel",icon:"🌍"},
+];
+
+const SUITS = ["Wands","Cups","Swords","Pentacles"];
+const SUIT_ICONS = {Wands:"🔥",Cups:"🍷",Swords:"⚔️",Pentacles:"🌿"};
+const PIPS = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+const COURTS = ["Page","Knight","Queen","King"];
+
+function buildMinor() {
+  const cards = [];
+  for (const suit of SUITS) {
+    for (const pip of PIPS) {
+      cards.push({num:pip, name:`${pip} of ${suit}`, suit, theme:`${suit} energy — ${pip}`, icon: SUIT_ICONS[suit]});
+    }
+    for (const court of COURTS) {
+      cards.push({num:court, name:`${court} of ${suit}`, suit, theme:`${court} of ${suit}`, icon: SUIT_ICONS[suit]});
+    }
+  }
+  return cards;
+}
+
+const MINOR_ARCANA = buildMinor();
+const ALL_CARDS = [...MAJOR_ARCANA, ...MINOR_ARCANA];
+
+const PLATFORMS = [
+  {
+    id:"midjourney", name:"Midjourney", color:"#5865F2", icon:"✦",
+    refParam:"--cref [YOUR_IMAGE_URL]",
+    steps:[
+      "1. Upload your reference photo to Discord (drag & drop into any channel)",
+      "2. Right-click the uploaded image → 'Copy Link'",
+      "3. Replace [YOUR_IMAGE_URL] in the prompt with that link",
+      "4. Add --cref [pasted URL] at the END of the prompt",
+      "5. Paste the full prompt into the Midjourney bot with /imagine",
+    ]
+  },
+  {
+    id:"chatgpt", name:"ChatGPT (DALL-E)", color:"#10A37F", icon:"◈",
+    refParam:"[UPLOADED IMAGE]",
+    steps:[
+      "1. Open ChatGPT and start a new chat",
+      "2. Click the 📎 paperclip icon in the message box",
+      "3. Upload your reference photo",
+      "4. Paste the prompt AFTER uploading the image",
+      "5. Add 'Use the uploaded photo as the face/person reference' to the prompt",
+    ]
+  },
+  {
+    id:"gemini", name:"Gemini (Imagen)", color:"#4285F4", icon:"◇",
+    refParam:"[ATTACH PHOTO]",
+    steps:[
+      "1. Open Gemini at gemini.google.com",
+      "2. Click the 📎 image icon next to the message box",
+      "3. Upload your reference photo",
+      "4. Paste the prompt in the same message",
+      "5. Gemini will use the face/person from your photo automatically",
+    ]
+  },
+  {
+    id:"copilot", name:"Copilot Designer", color:"#0078D4", icon:"◉",
+    refParam:"[ATTACH IMAGE]",
+    steps:[
+      "1. Go to copilot.microsoft.com or designer.microsoft.com",
+      "2. Click the image upload icon in the prompt area",
+      "3. Upload your reference photo",
+      "4. Paste the prompt and hit Generate",
+      "5. Tip: add 'keep facial features realistic' for better likeness",
+    ]
+  },
+  {
+    id:"ideogram", name:"Ideogram", color:"#FF4D4D", icon:"◎",
+    refParam:"[REFERENCE IMAGE UPLOADED]",
+    steps:[
+      "1. Go to ideogram.ai and sign in",
+      "2. Click 'Create' and find the image reference icon 🖼️ in the prompt bar",
+      "3. Upload your photo as a 'Subject' reference",
+      "4. Paste the prompt text in the description field",
+      "5. Select 'Illustration' mode for best tarot card results",
+    ]
+  },
+  {
+    id:"leonardo", name:"Leonardo.ai", color:"#FF6B35", icon:"◑",
+    refParam:"[IMAGE GUIDANCE ACTIVE]",
+    steps:[
+      "1. Go to app.leonardo.ai and open 'AI Image Generation'",
+      "2. Find 'Image Guidance' on the left panel",
+      "3. Upload your reference photo, set Strength to 40–60%",
+      "4. Paste the prompt in the main prompt box",
+      "5. Use 'Leonardo Diffusion XL' model for best results",
+    ]
+  },
+];
+
+let currentCard = MAJOR_ARCANA[0];
+let currentArcana = 'major';
+let currentPlatform = PLATFORMS[0];
+[6/2/2026 8:34 AM] Shawns ai repo: let hasRef = false;
+let instrOpen = false;
+
+function buildPrompt(card, spoof, style, ref, platform) {
+  const subject = ref ? "a person [FROM REFERENCE PHOTO] depicted as" : "a figure depicted as";
+  const twist = spoof ? \n\nSatirical twist: ${spoof}. : "";
+  const refNote = ref ? (platform.id === 'midjourney'
+    ? \n\n📌 CHARACTER REFERENCE: ${platform.refParam}\n(paste your Discord image URL here)
+    : `\n\n📌 CHARACTER REFERENCE: ${platform.refParam}\n(see photo import instructions below)`)
+    : "";
+  const mjParams = platform.id === 'midjourney' ? ", --ar 2:3 --style raw --v 6.1" : "";
+
+  return `Tarot card illustration — "${card.name}"
+
+Style: ${style}, vertical tarot card format, ornate decorative border, roman numeral "${card.num}" at top, card title at bottom in gothic lettering.
+
+Subject: ${subject} ${card.name.toLowerCase()}. ${card.theme}.${twist} Full body or three-quarter pose, dramatic lighting, mystical atmosphere.
+
+Technical: vertical aspect ratio 2:3, high detail, print-ready, rich jewel tones, gold accents, aged parchment texture${mjParams}${refNote}`;
+}
+
+function updatePrompt() {
+  const spoof = document.getElementById('spoofInput').value;
+  const style = document.getElementById('styleSelect').value;
+  document.getElementById('promptOutput').value = buildPrompt(currentCard, spoof, style, hasRef, currentPlatform);
+}
+
+function selectCard(card) {
+  currentCard = card;
+  document.getElementById('cardNum').textContent = card.num;
+  document.getElementById('cardName').textContent = card.name;
+  document.getElementById('cardTheme').textContent = card.theme;
+  document.getElementById('miniIcon').textContent = card.icon || '🌙';
+  document.getElementById('miniName').textContent = card.name;
+  document.querySelectorAll('.card-item').forEach(el => {
+    el.classList.toggle('selected', el.dataset.name === card.name);
+  });
+  updatePrompt();
+}
+
+function renderCardList(cards) {
+  const list = document.getElementById('cardList');
+  list.innerHTML = '';
+  cards.forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'card-item' + (card.name === currentCard.name ? ' selected' : '');
+    div.dataset.name = card.name;
+    div.innerHTML = <span class="card-num">${card.num}</span>${card.name};
+    div.onclick = () => selectCard(card);
+    list.appendChild(div);
+  });
+}
+
+function switchArcana(type, btn) {
+  currentArcana = type;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const searchBox = document.getElementById('searchBox');
+  searchBox.classList.toggle('hidden', type === 'major');
+  document.getElementById('cardSearch').value = '';
+  renderCardList(type === 'major' ? MAJOR_ARCANA : MINOR_ARCANA);
+}
+
+function filterCards() {
+  const q = document.getElementById('cardSearch').value.toLowerCase();
+  renderCardList(MINOR_ARCANA.filter(c => c.name.toLowerCase().includes(q)));
+}
+
+function toggleRef() {
+  hasRef = !hasRef;
+  const btn = document.getElementById('refToggle');
+  btn.textContent = hasRef ? '✓ On' : 'Off';
+  btn.classList.toggle('on', hasRef);
+  document.getElementById('refNotice').classList.toggle('visible', hasRef);
+  document.getElementById('refInstructions').classList.toggle('visible', hasRef);
+  updatePrompt();
+}
+
+function toggleInstructions() {
+  instrOpen = !instrOpen;
+  document.getElementById('refInstBody').classList.toggle('open', instrOpen);
+  document.getElementById('refInstArrow').textContent = instrOpen ? '▲' : '▼';
+}
+
+function renderPlatformTabs() {
+  const container = document.getElementById('platformTabs');
+  container.innerHTML = '';
+  PLATFORMS.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'platform-tab' + (p.id === currentPlatform.id ? ' active' : '');
+    btn.innerHTML = <span class="platform-icon" style="color:${p.color}">${p.icon}</span>${p.name};
+    btn.style.borderBottomColor = p.id === currentPlatform.id ? p.color : 'transparent';
+    btn.onclick = () => selectPlatform(p);
+    container.appendChild(btn);
+  });
+}
+
+function selectPlatform(p) {
+[6/2/2026 8:34 AM] Shawns ai repo: currentPlatform = p;
+  instrOpen = false;
+  document.getElementById('refInstBody').classList.remove('open');
+  document.getElementById('refInstArrow').textContent = '▼';
+  document.getElementById('refInstTitle').textContent = 📸 How to import your photo in ${p.name};
+  const body = document.getElementById('refInstBody');
+  body.innerHTML = p.steps.map(s => `<div class="ref-step">${s}</div>`).join('');
+  const header = document.getElementById('refInstHeader');
+  header.style.borderTop = 1px solid ${p.color}30;
+  renderPlatformTabs();
+  updatePrompt();
+}
+
+function copyPrompt() {
+  const text = document.getElementById('promptOutput').value;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Prompt'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Init
+renderCardList(MAJOR_ARCANA);
+renderPlatformTabs();
+selectPlatform(PLATFORMS[0]);
+updatePrompt();
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done"
